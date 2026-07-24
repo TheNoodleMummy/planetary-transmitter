@@ -1,3 +1,11 @@
+## Status Legend
+
+✅ Completed  
+🚧 In development  
+📋 Planned  
+💡 Ideas
+
+
 # Planetary Transmitter Roadmap
 
 This document describes the planned development path for Planetary Transmitter.
@@ -64,7 +72,7 @@ Move from item movement to actual beam technology.
 
 ---
 
-## Beam Generator
+## Beam Generator 📋
 
 Purpose:
 
@@ -86,7 +94,7 @@ Design goals:
 
 ---
 
-## Power Controller
+## Power Controller📋
 
 Purpose:
 
@@ -121,7 +129,7 @@ Operating modes:
 
 ---
 
-# Phase 4 - Thermal Management
+# Phase 4 - Thermal Management 📋
 
 Status: Planned
 
@@ -131,7 +139,7 @@ Create meaningful cooling engineering.
 
 ---
 
-## Heat System
+## Heat System 📋
 
 Features:
 
@@ -148,9 +156,9 @@ Heat should be:
 
 ---
 
-## Cooling Infrastructure
+## Cooling Infrastructure 📋
 
-### Heat Pipes
+### Heat Pipes 📋
 
 Purpose:
 
@@ -164,7 +172,7 @@ Characteristics:
 
 ---
 
-### Fluoroketone Cooling
+### Fluoroketone Cooling 📋
 
 Purpose:
 
@@ -178,7 +186,7 @@ Characteristics:
 
 ---
 
-# Phase 5 - Beam Stability
+# Phase 5 - Beam Stability 📋
 
 Status: Planned
 
@@ -188,7 +196,7 @@ Introduce distance and environmental challenges.
 
 Factors:
 
-## Distance
+## Distance 📋
 
 Longer transmissions require:
 
@@ -198,7 +206,7 @@ Longer transmissions require:
 
 ---
 
-## Environmental Interference
+## Environmental Interference 📋
 
 Certain locations may create additional challenges.
 
@@ -210,7 +218,7 @@ Possible examples:
 
 ---
 
-# Phase 6 - Advanced Infrastructure
+# Phase 6 - Advanced Infrastructure 📋
 
 Status: Planned
 
@@ -220,7 +228,7 @@ Allow players to build large transmission networks.
 
 ---
 
-## Quantum Capacitors
+## Quantum Capacitors 📋💡
 
 Purpose:
 
@@ -234,7 +242,7 @@ Uses:
 
 ---
 
-## Beam Relay Stations
+## Beam Relay Stations 💡
 
 Purpose:
 
@@ -248,7 +256,7 @@ Possible functions:
 
 ---
 
-# Phase 7 - Endgame Systems
+# Phase 7 - Endgame Systems 💡
 
 Status: Future
 
