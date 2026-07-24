@@ -1,0 +1,12 @@
+{
+  "name": "planetary-transmitter",
+  "version": "0.1.0",
+  "title": "Planetary Transmitter",
+  "author": "The Noodle Mummy & ChatGPT",
+  "factorio_version": "2.0",
+  "dependencies": [
+    "base >= 2.0",
+    "? space-age"
+  ],
+  "description": "Transmits items from planetary surfaces to orbital receivers."
+}
