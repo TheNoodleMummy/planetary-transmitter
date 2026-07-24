@@ -2,4 +2,6 @@
 # This .gitignore file was automatically created by Microsoft(R) Visual Studio.
 ################################################################################
 
-/.vs/planetary-transmitter.slnx/v18/.wsuo
+/.vs/planetary-transmitter.slnx/
+/.vs/slnx.sqlite
+/.vs/ 
