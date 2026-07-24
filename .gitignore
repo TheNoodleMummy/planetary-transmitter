@@ -5,3 +5,18 @@
 /.vs/ 
 /.vs/VSWorkspaceState.json
 /.vs/planetary-transmitter.slnx/v18/DocumentLayout.json
+
+# Factorio saves
+*.zip
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
