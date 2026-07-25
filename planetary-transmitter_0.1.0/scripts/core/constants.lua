@@ -10,14 +10,31 @@ Constants.EntityTiers = {
     ["pt-beam-generator"] = "MK1"
 }
 
-Constants.Generator = {
+Constants.Environment = {
 
-    AmbientTemperature = 20,
+    TemperatureProperty = "temperature",
+
+    DefaultAmbientTemperature = 20,
+
+    SurfaceDefaults = {
+
+        nauvis = 20,
+        vulcanus = 180,
+        fulgora = 35,
+        gleba = 45,
+        aquilo = -80
+
+    }
+
+}
+
+Constants.Generator = {
 
     MinimumEfficiency = 0.25,
 
     MK1 = {
-        HeatingRate = 1,
+        PassiveCoolingRate = 0.01,
+        HeatingRate = 4,
         RunningTemperature = 300,
         EfficiencyStart = 600,
         SafetyTemperature = 900,
@@ -25,6 +42,7 @@ Constants.Generator = {
     },
 
     MK2 = {
+        PassiveCoolingRate = 0.7,
         HeatingRate = 1,
         RunningTemperature = 350,
         EfficiencyStart = 700,
@@ -33,6 +51,7 @@ Constants.Generator = {
     },
 
     MK3 = {
+        PassiveCoolingRate = 0.9,
         HeatingRate = 1,
         RunningTemperature = 400,
         EfficiencyStart = 800,

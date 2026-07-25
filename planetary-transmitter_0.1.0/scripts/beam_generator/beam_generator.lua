@@ -2,6 +2,7 @@ local Constants = require("scripts.core.constants")
 local Defines = require("scripts.core.defines")
 local Storage = require("scripts.core.storage")
 local Logger = require("scripts.core.logger")
+local Environment = require("scripts.core.environment")
 
 local BeamGenerator = {}
 
@@ -71,7 +72,7 @@ function BeamGenerator.create(entity)
 
         state = Defines.States.OFF,
 
-        temperature = Constants.Generator.AmbientTemperature,
+        temperature = Environment.getAmbientTemperature(generator.entity.surface),
         efficiency = 1.0,
         integrity = 1.0
 
@@ -134,16 +135,49 @@ local function updateState(generator)
 end
 
 --------------------------------------------------------------------------------
+                --temprature controlling
+--------------------------------------------------------------------------------
 
 local function updateTemperature(generator)
 
     local config = getConfig(generator)
 
-    generator.temperature = generator.temperature + config.HeatingRate
+    local heating = calculateHeating(generator)
+    local cooling = calculateCooling(generator)
+
+    generator.temperature =
+        generator.temperature +
+        heating -
+        cooling
+
+    if generator.temperature < Environment.getAmbientTemperature(generator.entity.surface) then
+        generator.temperature = Environment.getAmbientTemperature(generator.entity.surface)
+    end
 
     if generator.temperature > config.MaximumTemperature then
-        generator.temperature = config.MaximumTemperature
+        generator.temperature =
+            config.MaximumTemperature
     end
+
+end
+
+--heating
+local function calculateHeating(generator)
+
+    local config = getConfig(generator)
+
+    return config.HeatingRate
+
+end
+
+--passive cooling
+local function calculateCooling(generator)
+
+    local config = getConfig(generator)
+
+    return
+        (generator.temperature - Environment.getAmbientTemperature(generator.entity.surface))
+        * config.PassiveCoolingRate
 
 end
 
