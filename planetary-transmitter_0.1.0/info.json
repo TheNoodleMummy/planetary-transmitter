@@ -2,11 +2,11 @@
   "name": "planetary-transmitter",
   "version": "0.1.0",
   "title": "Planetary Transmitter",
-  "author": "The Noodle Mummy & ChatGPT",
+  "author": "Your Name",
   "factorio_version": "2.0",
   "dependencies": [
     "base >= 2.0",
-    "? space-age"
+    "space-age"
   ],
-  "description": "Transmits items from planetary surfaces to orbital receivers."
+  "description": "Industrial matter transmission through beam generation, thermal engineering and planetary logistics."
 }
