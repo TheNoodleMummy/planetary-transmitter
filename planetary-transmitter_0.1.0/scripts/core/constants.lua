@@ -10,6 +10,15 @@ Constants.EntityTiers = {
     ["pt-beam-generator"] = "MK1"
 }
 
+Constants.Integrity = {
+
+    DamagePerSecond = 0.001,
+    StructuralMargin = 50,
+    CriticalThreshold = 0.25
+
+}
+
+
 Constants.Environment = {
 
     TemperatureProperty = "temperature",

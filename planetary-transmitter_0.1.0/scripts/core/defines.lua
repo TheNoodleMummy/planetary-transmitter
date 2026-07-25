@@ -15,4 +15,20 @@ Defines.States = {
     CRITICAL = "critical"
 }
 
+Defines.Condition = {
+
+    PERFECT = 1.00,
+
+    GOOD = 0.90,
+
+    WORN = 0.75,
+
+    POOR = 0.50,
+
+    CRITICAL = 0.25,
+
+    FAILED = 0.00
+
+}
+
 return Defines
