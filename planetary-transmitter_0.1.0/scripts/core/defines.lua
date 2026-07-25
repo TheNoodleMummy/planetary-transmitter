@@ -12,7 +12,11 @@ Defines.States = {
     STARTING = "starting",
     RUNNING = "running",
     HOT = "hot",
-    CRITICAL = "critical"
+    CRITICAL = "critical",
+    OVERHEATING = "overheating",
+    EMERGENCY_SHUTDOWN = "emergency_shutdown",
+    COOLDOWN = "cooldown",
+    READY = "ready",
 }
 
 Defines.Condition = {

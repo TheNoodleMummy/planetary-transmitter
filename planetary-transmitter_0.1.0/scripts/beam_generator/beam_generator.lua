@@ -23,43 +23,42 @@ local function calculateEfficiency(generator)
 
     local config = getConfig(generator)
 
-    local temperature = generator.temperature
-
-
-    if temperature <= config.EfficiencyStart then
-        return 1.0
-    end
-
-
-    if temperature >= config.SafetyTemperature then
-
-        return Constants.Generator.MinimumEfficiency
-
+    if generator.temperature <= config.EfficiencyStart then
+        return 1
     end
 
 
     local range =
-        config.SafetyTemperature -
+        config.MaximumTemperature -
         config.EfficiencyStart
 
 
-    local progress =
-        (temperature - config.EfficiencyStart) /
+    local drop =
+        (generator.temperature - config.EfficiencyStart) /
         range
 
 
-    return
-        1.0 -
-        (
-            progress *
-            (
-                1.0 -
-                Constants.Generator.MinimumEfficiency
-            )
-        )
+    return math.max(
+        Constants.Generator.MinimumEfficiency,
+        1 - drop
+    )
 
 end
 
+local function updateEfficiency(generator)
+
+    if generator.state == Defines.States.EMERGENCY_SHUTDOWN
+    or generator.state == Defines.States.COOLDOWN then
+
+        generator.efficiency = 0
+        return
+
+    end
+
+
+    generator.efficiency = calculateEfficiency(generator)
+
+end
 
 --------------------------------------------------------------------------------
 
@@ -114,6 +113,11 @@ local function updateState(generator)
 
         -- Running logic handled elsewhere
 
+
+    elseif generator.state == Defines.States.COOLDOWN then
+
+        --dunno if we still need this
+
     end
 
 end
@@ -127,11 +131,12 @@ local function calculateHeating(generator)
     local config = getConfig(generator)
 
     if generator.state == Defines.States.STARTING
-    or generator.state == Defines.States.RUNNING then
+    or generator.state == Defines.States.RUNNING
+    or generator.state == Defines.States.OVERHEATING then
 
-        return config.HeatingRate
+    return config.HeatingRate
 
-    end
+end
 
     return 0
 
@@ -152,6 +157,45 @@ local function calculateCooling(generator)
 end
 
 
+local function updateThermalState(generator)
+
+    local config = getConfig(generator)
+
+
+    if generator.state == Defines.States.EMERGENCY_SHUTDOWN then
+
+        if generator.temperature <= config.RunningTemperature then
+
+            generator.state = Defines.States.COOLDOWN
+
+        end
+
+        return
+
+    end
+
+
+    if generator.temperature >= config.MaximumTemperature then
+
+        generator.state = Defines.States.EMERGENCY_SHUTDOWN
+
+        return
+
+    end
+
+
+    if generator.temperature >= config.SafetyTemperature then
+
+        if generator.state == Defines.States.RUNNING then
+
+            generator.state = Defines.States.OVERHEATING
+
+        end
+
+    end
+
+end
+
 local function updateTemperature(generator)
 
     local heating = calculateHeating(generator)
@@ -164,11 +208,7 @@ end
 
 --------------------------------------------------------------------------------
 
-local function updateEfficiency(generator)
 
-    generator.efficiency = calculateEfficiency(generator)
-
-end
 
 
 --------------------------------------------------------------------------------
@@ -198,55 +238,17 @@ end
 
 local function updateDebug(generator)
 
-
-    local condition =
-        getCondition(generator)
-
-
-    if generator.last_condition ~= condition then
-
-
-        Logger.info(string.format("Generator #%d | Temperature: %.0f°C | Efficiency: %.0f%%", generator.unit_number, generator.temperature, generator.efficiency * 100))
-
-
-
-        generator.last_condition = condition
-
-    end
-
-
-
-    if generator.last_state ~= generator.state then
-
-
-        Logger.info(string.format("Generator #%d | Temperature: %.0f°C | Efficiency: %.0f%%", generator.unit_number, generator.temperature, generator.efficiency * 100))
-
-
-
-        generator.last_state = generator.state
-
-    end
-
-
-
-    if math.abs(generator.last_efficiency - generator.efficiency) >= 0.05 then
-
-
-        Logger.info(string.format("Generator #%d | Temperature: %.0f°C | Efficiency: %.0f%%", generator.unit_number, generator.temperature, generator.efficiency * 100))
-
-        generator.last_efficiency = generator.efficiency
-
-    end
-
     Logger.info(
-    string.format(
-        "Generator #%d | Temperature: %.0f°C | Efficiency: %.0f%% | Integrity: %.0f%%",
-        generator.unit_number,
-        generator.temperature,
-        generator.efficiency * 100,
-        generator.integrity * 100
+        string.format(
+            "Generator #%d | State: %s | Temperature: %.0f°C | Efficiency: %.0f%% | Integrity: %.0f%%",
+            generator.unit_number,
+            generator.state,
+            generator.temperature,
+            generator.efficiency * 100,
+            generator.integrity * 100
+        )
     )
-)
+
 end
 
 
@@ -333,19 +335,21 @@ end
 
 --------------------------------------------------------------------------------
 
-function BeamGenerator.update(generator)
 
+
+function BeamGenerator.update(generator)
 
     updateState(generator)
 
     updateTemperature(generator)
+
+    updateThermalState(generator)
 
     updateEfficiency(generator)
 
     updateIntegrity(generator)
 
     updateDebug(generator)
-
 
 end
 

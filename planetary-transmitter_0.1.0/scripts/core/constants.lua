@@ -43,7 +43,7 @@ Constants.Generator = {
 
     MK1 = {
         PassiveCoolingRate = 0.01,
-        HeatingRate = 4,
+        HeatingRate = 12,
         RunningTemperature = 300,
         EfficiencyStart = 600,
         SafetyTemperature = 900,
