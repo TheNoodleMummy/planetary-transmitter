@@ -31,9 +31,7 @@ local function calculateEfficiency(generator)
         return Constants.Generator.MinimumEfficiency
     end
 
-    local range =
-        config.SafetyTemperature -
-        config.EfficiencyStart
+    local range = config.SafetyTemperature - config.EfficiencyStart
 
     local progress =
         (temperature - config.EfficiencyStart) /
@@ -44,8 +42,7 @@ local function calculateEfficiency(generator)
         (
             progress *
             (
-                1.0 -
-                Constants.Generator.MinimumEfficiency
+                1.0 - Constants.Generator.MinimumEfficiency
             )
         )
 
@@ -145,18 +142,16 @@ local function updateTemperature(generator)
     local heating = calculateHeating(generator)
     local cooling = calculateCooling(generator)
 
-    generator.temperature =
-        generator.temperature +
-        heating -
-        cooling
+    generator.temperature = generator.temperature + heating - cooling
 
-    if generator.temperature < Environment.getAmbientTemperature(generator.entity.surface) then
-        generator.temperature = Environment.getAmbientTemperature(generator.entity.surface)
+    local ambient = Environment.getAmbientTemperature(generator.entity.surface)
+
+    if generator.temperature < ambient then
+        generator.temperature = ambient
     end
 
     if generator.temperature > config.MaximumTemperature then
-        generator.temperature =
-            config.MaximumTemperature
+        generator.temperature = config.MaximumTemperature
     end
 
 end
@@ -175,9 +170,15 @@ local function calculateCooling(generator)
 
     local config = getConfig(generator)
 
-    return
-        (generator.temperature - Environment.getAmbientTemperature(generator.entity.surface))
-        * config.PassiveCoolingRate
+    local ambient = Environment.getAmbientTemperature(generator.entity.surface)
+
+    local difference = generator.temperature - ambient
+
+    if difference <= 0 then
+        return 0
+    end
+
+    return difference * config.PassiveCoolingRate
 
 end
 
