@@ -1,14 +1,10 @@
 local Constants = {}
 
-Constants.Generator = {
+Constants.Debug = {
 
-}
+    EnableLogging = true,
 
-Constants.Controller = {
-
-}
-
-Constants.Transmitter = {
+    EnableVerboseLogging = false
 
 }
 

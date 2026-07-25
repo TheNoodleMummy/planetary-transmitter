@@ -1,9 +1,15 @@
+local Logger = require("scripts.core.logger")
+
 local Storage = {}
 
 function Storage.init()
-    storage.generators = {}
-    storage.controllers = {}
-    storage.transmitters = {}
+
+    storage.generators = storage.generators or {}
+    storage.controllers = storage.controllers or {}
+    storage.transmitters = storage.transmitters or {}
+
+    Logger.info("Storage initialized.")
+
 end
 
 return Storage
