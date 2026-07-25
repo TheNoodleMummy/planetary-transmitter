@@ -8,6 +8,7 @@ function Storage.init()
     storage.controllers = storage.controllers or {}
     storage.transmitters = storage.transmitters or {}
 
+        game.print("Storage.init() reached")
     Logger.info("Storage initialized.")
 
 end
