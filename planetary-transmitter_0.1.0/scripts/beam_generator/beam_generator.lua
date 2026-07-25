@@ -143,11 +143,9 @@ local function calculateCooling(generator)
 
     local temperatureDelta =generator.temperature - generator.ambient_temperature
 
-
     if temperatureDelta <= 0 then
         return 0
     end
-
 
     return temperatureDelta * config.PassiveCoolingRate
 
@@ -158,27 +156,9 @@ local function updateTemperature(generator)
 
     local heating = calculateHeating(generator)
 
-
     local cooling = calculateCooling(generator)
 
-
     generator.temperature = generator.temperature + heating - cooling
-
-
-    if generator.temperature < generator.ambient_temperature then
-
-        generator.temperature = generator.ambient_temperature
-
-    end
-
-
-    local config = getConfig(generator)
-
-    if generator.temperature > config.MaximumTemperature then
-
-        generator.temperature = config.MaximumTemperature
-
-    end
 
 end
 
@@ -198,7 +178,7 @@ local function updateIntegrity(generator)
     local config = getConfig(generator)
 
 
-    local structuralTemperature = config.MaximumTemperature + Constants.Integrity.StructuralMargin
+    local structuralTemperature = config.SafetyTemperature + Constants.Integrity.StructuralMargin
 
 
     if generator.temperature <= structuralTemperature then
@@ -206,12 +186,10 @@ local function updateIntegrity(generator)
     end
 
 
-    generator.integrity =
-        math.max(
-            Defines.Condition.FAILED,
-            generator.integrity -
-            Constants.Integrity.DamagePerSecond
-        )
+    local updateInterval = 10 / 60 -- on_nth_tick(10) converted to seconds
+
+    local damage = Constants.Integrity.DamagePerSecond * updateInterval
+    generator.integrity = math.max(Defines.Condition.FAILED, generator.integrity - damage    )
 
 end
 
@@ -365,7 +343,6 @@ function BeamGenerator.update(generator)
     updateEfficiency(generator)
 
     updateIntegrity(generator)
-
 
     updateDebug(generator)
 

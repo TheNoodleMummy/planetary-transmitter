@@ -37,6 +37,12 @@ The best beam stations should feel earned.
 
 # Core Principles
 
+## Generator thermal model:
+
+temperature change = heating - passive cooling
+
+passive cooling = temperature difference from ambient × PassiveCoolingRate
+
 ## Infrastructure over Research
 
 Research unlocks possibilities.
