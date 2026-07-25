@@ -121,51 +121,72 @@ end
 
 --------------------------------------------------------------------------------
 
-local function updateTemperature(generator)
+
+local function calculateHeating(generator)
 
     local config = getConfig(generator)
-
 
     if generator.state == Defines.States.STARTING
     or generator.state == Defines.States.RUNNING then
 
-
-        generator.temperature =
-            generator.temperature +
-            config.HeatingRate
-
-
-        generator.temperature =
-            generator.temperature -
-            config.PassiveCooling
+        return config.HeatingRate
 
     end
+
+    return 0
+
+end
+
+local function calculateCooling(generator)
+
+    local config = getConfig(generator)
+
+    local temperatureDelta =generator.temperature - generator.ambient_temperature
+
+
+    if temperatureDelta <= 0 then
+        return 0
+    end
+
+
+    return temperatureDelta * config.PassiveCoolingRate
+
+end
+
+
+local function updateTemperature(generator)
+
+    local heating = calculateHeating(generator)
+
+
+    local cooling = calculateCooling(generator)
+
+
+    generator.temperature = generator.temperature + heating - cooling
 
 
     if generator.temperature < generator.ambient_temperature then
 
-        generator.temperature =
-            generator.ambient_temperature
+        generator.temperature = generator.ambient_temperature
 
     end
 
 
+    local config = getConfig(generator)
+
     if generator.temperature > config.MaximumTemperature then
 
-        generator.temperature =
-            config.MaximumTemperature
+        generator.temperature = config.MaximumTemperature
 
     end
 
 end
 
-
 --------------------------------------------------------------------------------
 
 local function updateEfficiency(generator)
 
-    generator.efficiency =
-        calculateEfficiency(generator)
+    generator.efficiency = calculateEfficiency(generator)
 
 end
 
@@ -177,9 +198,7 @@ local function updateIntegrity(generator)
     local config = getConfig(generator)
 
 
-    local structuralTemperature =
-        config.MaximumTemperature +
-        Constants.Integrity.StructuralMargin
+    local structuralTemperature = config.MaximumTemperature + Constants.Integrity.StructuralMargin
 
 
     if generator.temperature <= structuralTemperature then
