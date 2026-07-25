@@ -12,4 +12,16 @@ function Storage.init()
 
 end
 
+function Storage.generators()
+    return storage.generators
+end
+
+function Storage.controllers()
+    return storage.controllers
+end
+
+function Storage.transmitters()
+    return storage.transmitters
+end
+
 return Storage
