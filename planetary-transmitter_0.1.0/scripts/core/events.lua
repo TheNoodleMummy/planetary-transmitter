@@ -2,13 +2,15 @@ local Events = {}
 local Registry = require("scripts.core.registry")
 local Simulation = require("scripts.core.simulation")
 local Logger = require("scripts.core.logger")
-
+local Maintenance = require("scripts.core.maintenance")
 
 
 
 function Events.register()
 
-    
+    --a hook to prevent repair packs being used on certain buildings in this mod
+    script.on_event(defines.events.on_player_repaired_entity, Maintenance.onPlayerRepairedEntity)
+
     -- Build events
     script.on_event(
         {

@@ -1,8 +1,13 @@
 {
   "ExpandedNodes": [
     "",
-    "\\Docs"
+    "\\docs",
+    "\\planetary-transmitter_0.1.0",
+    "\\planetary-transmitter_0.1.0\\graphics",
+    "\\planetary-transmitter_0.1.0\\locale",
+    "\\planetary-transmitter_0.1.0\\prototypes",
+    "\\planetary-transmitter_0.1.0\\scripts"
   ],
-  "SelectedNode": "\\Docs\\DESIGN.md",
+  "SelectedNode": "\\planetary-transmitter_0.1.0\\scripts\\transmitter",
   "PreviewInSolutionExplorer": false
 }

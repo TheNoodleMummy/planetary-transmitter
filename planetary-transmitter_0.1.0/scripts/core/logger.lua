@@ -12,10 +12,29 @@ local function format(level, message)
     return string.format("%s[%s] %s", PREFIX, level, message)
 end
 
-local function print_to_players(message)
+local COLORS = {
+    INFO = "#66ccff",
+    WARN = "#ffcc33",
+    ERROR = "#ff3333",
+    DEBUG = "#aaaaaa"
+}
+
+local function print_to_players(level, message)
+
     if game then
-        game.print(message)
+
+        game.print(
+            string.format(
+                "[color=%s]%s[/color][%s] %s",
+                COLORS[level],
+                PREFIX,
+                level,
+                message
+            )
+        )
+
     end
+
 end
 
 --------------------------------------------------------------------------------
@@ -23,33 +42,33 @@ end
 --------------------------------------------------------------------------------
 
 function Logger.info(message)
+
     local text = format("INFO", message)
 
     log(text)
 
-    if game then
-        print_to_players(text)
-    end
-end
+    print_to_players("INFO", message)
 
-function Logger.warn(message)
-    local text = format("WARN", message)
-
-    log(text)
-
-    if game then
-        print_to_players(text)
-    end
 end
 
 function Logger.error(message)
+
     local text = format("ERROR", message)
 
     log(text)
 
-    if game then
-        print_to_players(text)
-    end
+    print_to_players("ERROR", message)
+
+end
+
+function Logger.warn(message)
+
+    local text = format("WARN", message)
+
+    log(text)
+
+    print_to_players("WARN", message)
+
 end
 
 function Logger.debug(message)
@@ -62,9 +81,8 @@ function Logger.debug(message)
 
     log(text)
 
-    if game then
-        print_to_players(text)
-    end
+    print_to_players("DEBUG", message)
+
 end
 
 return Logger

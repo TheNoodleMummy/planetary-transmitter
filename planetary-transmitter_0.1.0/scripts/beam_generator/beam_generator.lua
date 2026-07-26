@@ -64,19 +64,18 @@ end
 
 local function getCondition(generator)
 
-    local integrity = generator.integrity
+    local health = BeamGenerator.getHealthPercent(generator)
 
-
-    if integrity >= Defines.Condition.GOOD then
+    if health >= Defines.Condition.GOOD then
         return "GOOD"
 
-    elseif integrity >= Defines.Condition.WORN then
+    elseif health >= Defines.Condition.WORN then
         return "WORN"
 
-    elseif integrity >= Defines.Condition.POOR then
+    elseif health >= Defines.Condition.POOR then
         return "POOR"
 
-    elseif integrity >= Defines.Condition.CRITICAL then
+    elseif health >= Defines.Condition.CRITICAL then
         return "CRITICAL"
 
     else
@@ -168,6 +167,7 @@ local function updateThermalState(generator)
 
             generator.state = Defines.States.COOLDOWN
 
+            Logger.debug("changing state to cooldown")
         end
 
         return
@@ -178,7 +178,8 @@ local function updateThermalState(generator)
     if generator.temperature >= config.MaximumTemperature then
 
         generator.state = Defines.States.EMERGENCY_SHUTDOWN
-
+            Logger.warn("Generator overheated, going into Emegency shutdown")
+            Logger.debug("changing state to emgency shutdown")
         return
 
     end
@@ -189,6 +190,8 @@ local function updateThermalState(generator)
         if generator.state == Defines.States.RUNNING then
 
             generator.state = Defines.States.OVERHEATING
+            Logger.warn("Generator overheating")
+            Logger.debug("changing state to overheating")
 
         end
 
@@ -213,12 +216,47 @@ end
 
 --------------------------------------------------------------------------------
 
-local function updateIntegrity(generator)
+function BeamGenerator.getHealth(generator)
+    return generator.entity.health
+end
 
+function BeamGenerator.getHealthPercent(generator)
+
+    if not generator.max_health then
+        return 1
+    end
+
+    return generator.entity.health / generator.max_health
+
+end
+
+function BeamGenerator.damage(generator, amount)
+    generator.entity.damage(amount, game.forces.neutral)
+    Logger.debug(
+    string.format(
+        "Damaged Generator #%d | Temp: %.0f°C | Damage: %.5f | Health: %.1f%%",
+        generator.unit_number,
+        generator.temperature,
+        amount,
+        BeamGenerator.getHealthPercent(generator) * 100
+    )
+)
+end
+
+function BeamGenerator.repair(generator, amount)
+    generator.entity.health = math.min(
+        generator.entity.prototype.max_health,
+        generator.entity.health + amount
+    )
+end
+
+
+local function updateStructuralDamage(generator)
+    
     local config = getConfig(generator)
 
 
-    local structuralTemperature = config.SafetyTemperature + Constants.Integrity.StructuralMargin
+    local structuralTemperature = config.SafetyTemperature + Constants.Damage.StructuralMargin
 
 
     if generator.temperature <= structuralTemperature then
@@ -228,9 +266,17 @@ local function updateIntegrity(generator)
 
     local updateInterval = 10 / 60 -- on_nth_tick(10) converted to seconds
 
-    local damage = Constants.Integrity.DamagePerSecond * updateInterval
-    generator.integrity = math.max(Defines.Condition.FAILED, generator.integrity - damage    )
-
+    local damage = Constants.Damage.StructuralDamagePerSecond* updateInterval
+     BeamGenerator.damage(generator, damage)
+Logger.debug(
+    string.format(
+        "Damaged Generator #%d | Temp: %.0f°C | Damage: %.5f | Health: %.1f%%",
+        generator.unit_number,
+        generator.temperature,
+        damage,
+        BeamGenerator.getHealthPercent(generator) * 100
+    )
+)
 end
 
 
@@ -238,16 +284,15 @@ end
 
 local function updateDebug(generator)
 
-    Logger.info(
-        string.format(
-            "Generator #%d | State: %s | Temperature: %.0f°C | Efficiency: %.0f%% | Integrity: %.0f%%",
-            generator.unit_number,
-            generator.state,
-            generator.temperature,
-            generator.efficiency * 100,
-            generator.integrity * 100
-        )
+    Logger.debug(
+    string.format(
+        "Damaged Generator #%d | Temp: %.0f°C | Damage: %.5f | Health: %.1f%%",
+        generator.unit_number,
+        generator.temperature,
+        amount,
+        BeamGenerator.getHealthPercent(generator) * 100
     )
+)
 
 end
 
@@ -290,7 +335,7 @@ function BeamGenerator.create(entity)
 
         efficiency = 1.0,
 
-        integrity = 1.0,
+        max_health = entity.health,
 
         last_state = nil,
 
@@ -347,9 +392,9 @@ function BeamGenerator.update(generator)
 
     updateEfficiency(generator)
 
-    updateIntegrity(generator)
+    updateStructuralDamage(generator)
 
-    updateDebug(generator)
+    --updateDebug(generator)
 
 end
 
