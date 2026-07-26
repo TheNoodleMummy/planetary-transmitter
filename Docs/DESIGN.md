@@ -381,6 +381,387 @@ Fluoroketone cooling.
 Industrial-scale transmission.
 
 ---
+# 5.X Power Controller & Local Control Philosophy
+
+## Overview
+
+The **Power Controller** is the central intelligence of every Beam Array.
+
+Beam Generators are intentionally simple machines and are **not capable of autonomous operation** beyond basic thermal protection.
+
+Each Beam Generator may optionally contain a **Quantum Control Core**, providing limited autonomous emergency control.
+
+---
+
+# Power Controller Responsibilities
+
+The Power Controller is responsible for:
+
+- Beam scheduling
+- Beam startup and shutdown
+- Power allocation
+- High Flux authorization
+- Beam mode selection
+- Standby management
+- Automatic replacement of failed beams
+- Communication with all connected beams
+- Operator warnings
+- Telemetry aggregation
+
+The controller **never directly performs emergency shutdowns**.
+
+It continuously communicates with every connected beam.
+
+---
+
+# Beam Generator Responsibilities
+
+Every Beam Generator is responsible only for:
+
+- Beam physics
+- Thermal simulation
+- Cooling simulation
+- Damage simulation
+- Integrity calculations
+- Telemetry reporting
+
+Without controller communication the beam has **no operational intelligence** unless equipped with a Quantum Control Core.
+
+---
+
+# Controller Communication
+
+Every simulation update a bidirectional communication occurs.
+
+```text
+Power Controller
+        │
+        ├── Heartbeat
+        │
+        ▼
+Beam Generator
+        │
+        ├── Telemetry
+        │
+        ▼
+Power Controller
+```
+
+Both controller and beam independently monitor communication loss.
+
+Neither side assumes the other still exists.
+
+---
+
+# Communication Loss
+
+If communication between a Beam Generator and its Power Controller is lost, the Beam Generator reacts according to its operating mode and installed equipment.
+
+---
+
+## Beam operating in Normal Mode
+
+### Quantum Control Core Installed
+
+The local Quantum Control Core performs:
+
+- Local beam shutdown
+- Residual thermal monitoring
+- Safe cooldown
+
+The Quantum Control Core survives.
+
+No integrity loss occurs.
+
+---
+
+### Quantum Control Core Missing
+
+The Beam Generator has no local operational intelligence.
+
+It continues generating the beam until thermal protection intervenes.
+
+Sequence:
+
+```text
+Controller Signal Lost
+
+↓
+
+Beam continues operating
+
+↓
+
+Temperature rises
+
+↓
+
+Thermal Emergency
+
+↓
+
+Emergency Shutdown
+
+↓
+
+Minor Integrity Loss
+```
+
+The beam survives.
+
+Typical integrity loss should be small (approximately 5%).
+
+---
+
+## Beam operating in High Flux
+
+### Quantum Control Core Installed
+
+Immediately after controller communication is lost:
+
+```text
+Controller Signal Lost
+
+↓
+
+Quantum Control Core activates
+
+↓
+
+Emergency High Flux Shutdown
+
+↓
+
+Approximately 30 second controlled shutdown
+
+↓
+
+Beam exits High Flux safely
+
+↓
+
+Quantum Control Core destroys itself
+
+↓
+
+Beam safely shuts down
+```
+
+The Beam survives.
+
+The Quantum Control Core is permanently sacrificed due to computational overload.
+
+---
+
+### Quantum Control Core Missing
+
+No emergency regulation exists.
+
+Sequence:
+
+```text
+Controller Signal Lost
+
+↓
+
+No Local Regulation
+
+↓
+
+Flux Instability
+
+↓
+
+Flux Collapse
+
+↓
+
+FAILED
+```
+
+Major repairs are required.
+
+---
+
+# Quantum Control Core
+
+The Quantum Control Core is an optional internal Beam component.
+
+It is **NOT required** for normal beam operation.
+
+It is strongly recommended for High Flux capable beams.
+
+---
+
+# Local Control Status
+
+Every Beam Generator stores an independent Local Control status.
+
+This status is completely independent from:
+
+- Beam State
+- Repair State
+- Integrity
+
+```text
+INSTALLED
+
+MISSING
+
+BURNED_OUT
+```
+
+---
+
+## Status Definitions
+
+### INSTALLED
+
+- Local emergency controller available.
+- High Flux operation permitted.
+- Emergency shutdown available.
+
+---
+
+### MISSING
+
+No Quantum Control Core installed.
+
+The beam continues to operate normally.
+
+If controller communication is lost:
+
+- Normal mode relies solely on thermal protection.
+- High Flux will immediately collapse.
+
+---
+
+### BURNED_OUT
+
+The Quantum Control Core successfully protected the Beam during a previous High Flux emergency.
+
+The Beam continues to operate normally.
+
+However:
+
+- Local emergency control is unavailable.
+- High Flux is no longer permitted.
+- Controller communication loss behaves exactly the same as **MISSING**.
+
+---
+
+# High Flux Authorization
+
+The Power Controller shall refuse High Flux operation unless:
+
+- Beam integrity satisfies minimum requirements.
+- Local Control Status is **INSTALLED**.
+
+This restriction only applies to High Flux.
+
+Normal operation remains possible without a Quantum Control Core.
+
+---
+
+# Maintenance Station
+
+Maintenance Stations monitor Local Control status.
+
+If Local Control is:
+
+```text
+MISSING
+```
+
+or
+
+```text
+BURNED_OUT
+```
+
+the station requests:
+
+```text
+1 × Quantum Control Core
+```
+
+Once installed:
+
+```text
+Local Control Status
+
+↓
+
+INSTALLED
+```
+
+---
+
+# Controller Telemetry
+
+The Power Controller shall continuously display the Local Control status of every connected beam.
+
+Example:
+
+```text
+Beam 1
+
+Status:
+RUNNING
+
+Local Control:
+INSTALLED
+```
+
+```text
+Beam 2
+
+Status:
+RUNNING
+
+Local Control:
+MISSING
+```
+
+```text
+Beam 3
+
+Status:
+OFF
+
+Local Control:
+BURNED_OUT
+```
+
+This allows operators to immediately determine whether High Flux is safe for each beam.
+
+---
+
+# Design Philosophy
+
+The Beam Generator itself is **NOT** an intelligent machine.
+
+It is a machine governed by:
+
+- Physics
+- Cooling
+- Thermal protection
+
+The Power Controller provides operational intelligence.
+
+The Quantum Control Core provides only emergency autonomous control.
+
+The Quantum Control Core is **not** intended for continuous operation.
+
+It exists solely to perform a controlled emergency shutdown when controller communication is lost.
+
+During a High Flux emergency shutdown, the Quantum Control Core sacrifices itself to save the Beam Generator.
+
+Without a Quantum Control Core, High Flux operation has no emergency recovery path and will always result in a flux collapse if controller communication is lost.
+
+This system intentionally rewards investment into reliability while allowing Normal Mode operation without requiring expensive Quantum Control Cores.
+
+---
 
 # Long-Term Vision
 

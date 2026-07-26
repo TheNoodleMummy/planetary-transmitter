@@ -3,8 +3,7 @@ local Defines = {}
 
 Defines.Entities = {
     BeamGenerator = "pt-beam-generator",
-    PowerController = "pt-power-controller",
-    Transmitter = "pt-transmitter",
+    PowerController = "pt-power-controllerMK1",
     MaintenanceStation = "pt-maintenace-station"
 }
 
@@ -35,6 +34,25 @@ Defines.ConditionThresholds = {
 
     FAILED = 0.00
 
+}
+Defines.BeamModes = {
+    OFF,
+    STANDBY,
+    NORMAL,
+    HIGH_FLUX,
+    MAINTENANCE
+}
+
+Defines.ControllerStates = {
+    OFF,
+    STARTING,
+    RUNNING,
+    FAULT
+}
+
+Defines.BeamRoles = {
+    PRIMARY,
+    BACKUP
 }
 
 return Defines
