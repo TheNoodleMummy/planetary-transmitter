@@ -1,55 +1,56 @@
 local RepairRules = {
 
-    STRUCTURAL = {
+STRUCTURAL = {
 
-        material = "lithium_plate",
-
-        minimumHealth = 0.70,
-
-        maximumHealth = 1.0
-
-    },
-
-
-    ADVANCED = {
-
-        materials = {
-            "superconductor",
-            "gleba_cloth"
-        },
-
-        minimumHealth = 0.50,
-
-        maximumHealth = 0.70
-
-    },
-CRITICAL = {
+    minimumHealth = 0.70,
+    maximumHealth = 1.0,
 
     materials = {
-        "superconductor",
-        "gleba_cloth"
+        ["lithium-plate"] = 10
     },
 
-    minimumHealth = 0.25,
+    repairAmount = 0.10
+},
+ADVANCED = {
 
-    maximumHealth = 0.50
+    minimumHealth = 0.50,
+    maximumHealth = 0.70,
+
+    materials = {
+        ["superconductor"] = 5,
+        ["carbon-fiber"] = 10
+    },
+
+    repairAmount = 0.20
 
 },
+CRITICAL = {
 
-    FAILED = {
+    minimumHealth = 0.25,
+    maximumHealth = 0.50,
 
-        materials = {
-            "aquilo_computer"
-        },
+    materials = {
+        ["superconductor"] = 10,
+        ["carbon-fiber"] = 20
+    },
 
-        minimumHealth = 0.0,
+    repairAmount = 0.25
 
-        maximumHealth = 0.25,
+},
+FAILED = {
 
-        failedOnly = true
+    minimumHealth = 0.0,
+    maximumHealth = 0.25,
 
-    }
+    materials = {
+        ["quantum-processor"] = 1,
+        ["superconductor"] = 20
+    },
+
+    repairAmount = 0.50
 
 }
+}
+
 
 return RepairRules

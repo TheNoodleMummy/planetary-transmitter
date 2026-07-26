@@ -31,7 +31,16 @@ function Registry.register(entity)
 
         Logger.debug("Registering Transmitter #" .. entity.unit_number)
         Transmitter.create(entity)
+elseif entity.name == Defines.Entities.MaintenanceStation then
 
+    Logger.debug(
+        "Registering Maintenance Station #" ..
+        entity.unit_number
+    )
+
+    MaintenanceStation.create(entity)
+
+end
     end
 
 end

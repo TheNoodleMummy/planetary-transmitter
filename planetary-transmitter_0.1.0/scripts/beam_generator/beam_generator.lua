@@ -3,6 +3,7 @@ local Defines = require("scripts.core.defines")
 local Storage = require("scripts.core.storage")
 local Logger = require("scripts.core.logger")
 local Environment = require("scripts.core.environment")
+local Maintenance = require("scripts.maintenance.maintenance")
 
 local BeamGenerator = {}
 
@@ -460,6 +461,8 @@ function BeamGenerator.update(generator)
 
     updateStructuralDamage(generator)
 
+
+    Maintenance.debug(generator)
     updateDebug(generator)
 
 end

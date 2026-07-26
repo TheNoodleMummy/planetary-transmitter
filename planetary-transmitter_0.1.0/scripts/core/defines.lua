@@ -4,7 +4,8 @@ local Defines = {}
 Defines.Entities = {
     BeamGenerator = "pt-beam-generator",
     PowerController = "pt-power-controller",
-    Transmitter = "pt-transmitter"
+    Transmitter = "pt-transmitter",
+    MaintenanceStation = "pt-maintenace-station"
 }
 
 Defines.States = {
