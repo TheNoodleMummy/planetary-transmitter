@@ -448,34 +448,3 @@ Fluoroketone is returned, not consumed.
 Plasma is optional high-flux only.
 Maintenance cannot happen while hot/active.
 
-## PT-004.5 Generator Thermal Lifecycle
-
-Completed.
-
-The Beam Generator now has a full thermal lifecycle:
-
-States:
-- RUNNING
-- OVERHEATING
-- EMERGENCY_SHUTDOWN
-- COOLDOWN
-- STARTING
-
-Thermal behaviour:
-- Temperature is not hard clamped.
-- Excess temperature can damage generator integrity.
-- Efficiency decreases as temperature rises.
-- Reaching MaximumTemperature triggers emergency shutdown.
-- Emergency shutdown stops heat generation.
-- Generator cools down naturally.
-- Generator remains shut down after cooling until an explicit restart is requested.
-
-Important design decisions:
-- Shutdown is a latched safety state, not an automatic reset.
-- Cooling restores temperature but does not repair integrity.
-- Integrity damage is time-based and independent of update frequency.
-- Future restart control should come from player interaction, Maintenance Station, or automation systems.
-
-Next planned work:
-PT-004.6
-Continue generator improvements before moving into Power Controller systems.
