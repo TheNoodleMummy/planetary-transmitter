@@ -17,6 +17,7 @@ Defines.States = {
     EMERGENCY_SHUTDOWN = "emergency_shutdown",
     COOLDOWN = "cooldown",
     READY = "ready",
+    FAILED = "failed",
 }
 
 Defines.Condition = {

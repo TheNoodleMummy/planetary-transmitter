@@ -16,6 +16,38 @@ local function getConfig(generator)
 
 end
 
+--------------------------------------------------------------------------------
+
+local function getCondition(generator)
+
+    local health = BeamGenerator.getHealthPercent(generator)
+
+    if health >= Defines.Condition.GOOD then
+        return "GOOD"
+
+    elseif health >= Defines.Condition.WORN then
+        return "WORN"
+
+    elseif health >= Defines.Condition.POOR then
+        return "POOR"
+
+    elseif health >= Defines.Condition.CRITICAL then
+        return "CRITICAL"
+
+    else
+        return "FAILED"
+
+    end
+
+end
+
+local function getConditionModifier(generator)
+
+    local condition = getCondition(generator)
+
+    return Constants.Condition[condition]
+
+end
 
 --------------------------------------------------------------------------------
 
@@ -47,7 +79,9 @@ end
 
 local function updateEfficiency(generator)
 
-    if generator.state == Defines.States.EMERGENCY_SHUTDOWN
+
+    if Defines.Condition.FAILED == "FAILED"
+    or generator.state == Defines.States.EMERGENCY_SHUTDOWN
     or generator.state == Defines.States.COOLDOWN then
 
         generator.efficiency = 0
@@ -55,40 +89,40 @@ local function updateEfficiency(generator)
 
     end
 
+    local thermalEfficiency = calculateEfficiency(generator)
 
-    generator.efficiency = calculateEfficiency(generator)
+    local conditionModifier = getConditionModifier(generator)
 
-end
-
---------------------------------------------------------------------------------
-
-local function getCondition(generator)
-
-    local health = BeamGenerator.getHealthPercent(generator)
-
-    if health >= Defines.Condition.GOOD then
-        return "GOOD"
-
-    elseif health >= Defines.Condition.WORN then
-        return "WORN"
-
-    elseif health >= Defines.Condition.POOR then
-        return "POOR"
-
-    elseif health >= Defines.Condition.CRITICAL then
-        return "CRITICAL"
-
-    else
-        return "FAILED"
-
-    end
+    generator.efficiency = thermalEfficiency * conditionModifier
 
 end
+
 
 
 --------------------------------------------------------------------------------
 
 local function updateState(generator)
+
+    local condition = getCondition(generator)
+
+    if condition == "FAILED" then
+
+        if generator.state ~= Defines.States.FAILED then
+
+            Logger.warn(
+                string.format(
+                    "Generator #%d failed due to structural damage",
+                    generator.unit_number
+                )
+            )
+
+        end
+
+        generator.state = Defines.States.FAILED
+        return
+
+    end
+
 
     local config = getConfig(generator)
 
@@ -115,9 +149,20 @@ local function updateState(generator)
 
     elseif generator.state == Defines.States.COOLDOWN then
 
-        --dunno if we still need this
+    if generator.temperature <= config.RunningTemperature then
+
+        Logger.debug(
+            string.format(
+                "Generator #%d cooldown complete, restarting",
+                generator.unit_number
+            )
+        )
+
+        generator.state = Defines.States.STARTING
 
     end
+
+end
 
 end
 
@@ -135,7 +180,7 @@ local function calculateHeating(generator)
 
     return config.HeatingRate
 
-end
+    end
 
     return 0
 
@@ -284,15 +329,22 @@ end
 
 local function updateDebug(generator)
 
-    Logger.debug(
-    string.format(
-        "Damaged Generator #%d | Temp: %.0f°C | Damage: %.5f | Health: %.1f%%",
-        generator.unit_number,
-        generator.temperature,
-        amount,
-        BeamGenerator.getHealthPercent(generator) * 100
+local condition = getCondition(generator)
+
+if generator.last_condition ~= condition then
+
+    Logger.warn(
+        string.format(
+            "Generator #%d condition changed: %s -> %s",
+            generator.unit_number,
+            generator.last_condition or "UNKNOWN",
+            condition
+        )
     )
-)
+
+    generator.last_condition = condition
+
+end
 
 end
 
@@ -394,7 +446,7 @@ function BeamGenerator.update(generator)
 
     updateStructuralDamage(generator)
 
-    --updateDebug(generator)
+    updateDebug(generator)
 
 end
 

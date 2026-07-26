@@ -18,6 +18,13 @@ Constants.Damage = {
 
 }
 
+Constants.Condition = {
+    GOOD = 1.0,
+    WORN = 0.95,
+    POOR = 0.80,
+    CRITICAL = 0.50,
+    FAILED = 0.0
+}
 
 Constants.Environment = {
 
