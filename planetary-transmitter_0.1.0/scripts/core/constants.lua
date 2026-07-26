@@ -12,18 +12,38 @@ Constants.EntityTiers = {
 
 Constants.Damage = {
 
-    StructuralDamagePerSecond = 0.001,
+    StructuralDamagePerSecond = 0.1,
     StructuralMargin = 50,
     CriticalThreshold = 0.25
 
 }
 
-Constants.Condition = {
+Constants.ConditionModifiers = {
     GOOD = 1.0,
     WORN = 0.95,
     POOR = 0.80,
     CRITICAL = 0.50,
     FAILED = 0.0
+}
+
+Constants.Repair = {
+
+    WORN = {
+        amount = 0.25
+    },
+
+    POOR = {
+        amount = 0.50
+    },
+
+    CRITICAL = {
+        amount = 0.75
+    },
+
+    FAILED = {
+        amount = 1.0
+    }
+
 }
 
 Constants.Environment = {

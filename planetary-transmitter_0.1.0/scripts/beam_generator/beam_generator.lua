@@ -3,6 +3,7 @@ local Defines = require("scripts.core.defines")
 local Storage = require("scripts.core.storage")
 local Logger = require("scripts.core.logger")
 local Environment = require("scripts.core.environment")
+local Maintenance = require("scripts.maintenance.maintenance")
 
 local BeamGenerator = {}
 
@@ -22,16 +23,16 @@ local function getCondition(generator)
 
     local health = BeamGenerator.getHealthPercent(generator)
 
-    if health >= Defines.Condition.GOOD then
+    if health >= Defines.ConditionThresholds.GOOD then
         return "GOOD"
 
-    elseif health >= Defines.Condition.WORN then
+    elseif health >= Defines.ConditionThresholds.WORN then
         return "WORN"
 
-    elseif health >= Defines.Condition.POOR then
+    elseif health >= Defines.ConditionThresholds.POOR then
         return "POOR"
 
-    elseif health >= Defines.Condition.CRITICAL then
+    elseif health >= Defines.ConditionThresholds.CRITICAL then
         return "CRITICAL"
 
     else
@@ -45,7 +46,7 @@ local function getConditionModifier(generator)
 
     local condition = getCondition(generator)
 
-    return Constants.Condition[condition]
+    return Constants.ConditionModifiers[condition]
 
 end
 
@@ -80,7 +81,7 @@ end
 local function updateEfficiency(generator)
 
 
-    if Defines.Condition.FAILED == "FAILED"
+    if Defines.ConditionThresholds.FAILED == "FAILED"
     or generator.state == Defines.States.EMERGENCY_SHUTDOWN
     or generator.state == Defines.States.COOLDOWN then
 
@@ -289,12 +290,27 @@ function BeamGenerator.damage(generator, amount)
 end
 
 function BeamGenerator.repair(generator, amount)
+
+    local oldHealth = generator.entity.health
+
     generator.entity.health = math.min(
-        generator.entity.prototype.max_health,
-        generator.entity.health + amount
+        generator.entity.health + amount,
+        generator.max_health
     )
+
+    local repaired = generator.entity.health - oldHealth
+
+    Logger.debug(
+        string.format(
+            "Generator #%d repaired %.0f health",
+            generator.unit_number,
+            repaired
+        )
+    )
+
 end
 
+--------------------------------------------------------------------------------
 
 local function updateStructuralDamage(generator)
     
@@ -347,6 +363,22 @@ if generator.last_condition ~= condition then
 end
 
 end
+
+local function updateRepairDebug(generator)
+
+    local repairTier = Maintenance.getRepairTier(generator)
+
+    Logger.debug(
+        string.format(
+            "Generator #%d | Health: %.0f%% | Repair tier: %s",
+            generator.unit_number,
+            (generator.entity.health / generator.max_health) * 100,
+            repairTier and "AVAILABLE" or "NONE"
+        )
+    )
+
+end
+
 
 
 --------------------------------------------------------------------------------
@@ -437,14 +469,11 @@ end
 function BeamGenerator.update(generator)
 
     updateState(generator)
-
     updateTemperature(generator)
-
-    updateThermalState(generator)
-
     updateEfficiency(generator)
-
     updateStructuralDamage(generator)
+updateThermalState(generator)
+    updateRepairDebug(generator)
 
     updateDebug(generator)
 

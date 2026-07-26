@@ -20,7 +20,7 @@ Defines.States = {
     FAILED = "failed",
 }
 
-Defines.Condition = {
+Defines.ConditionThresholds = {
 
     PERFECT = 1.00,
 
