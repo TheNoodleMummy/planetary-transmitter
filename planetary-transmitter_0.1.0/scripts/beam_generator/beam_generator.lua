@@ -3,7 +3,6 @@ local Defines = require("scripts.core.defines")
 local Storage = require("scripts.core.storage")
 local Logger = require("scripts.core.logger")
 local Environment = require("scripts.core.environment")
-local Maintenance = require("scripts.maintenance.maintenance")
 
 local BeamGenerator = {}
 
@@ -364,23 +363,6 @@ end
 
 end
 
-local function updateRepairDebug(generator)
-
-    local repairTier = Maintenance.getRepairTier(generator)
-
-    Logger.debug(
-        string.format(
-            "Generator #%d | Health: %.0f%% | Repair tier: %s",
-            generator.unit_number,
-            (generator.entity.health / generator.max_health) * 100,
-            repairTier and "AVAILABLE" or "NONE"
-        )
-    )
-
-end
-
-
-
 --------------------------------------------------------------------------------
 -- Public API
 --------------------------------------------------------------------------------
@@ -468,12 +450,15 @@ end
 
 function BeamGenerator.update(generator)
 
-    updateState(generator)
     updateTemperature(generator)
+
+    updateThermalState(generator)
+
+    updateState(generator)
+
     updateEfficiency(generator)
+
     updateStructuralDamage(generator)
-updateThermalState(generator)
-    updateRepairDebug(generator)
 
     updateDebug(generator)
 

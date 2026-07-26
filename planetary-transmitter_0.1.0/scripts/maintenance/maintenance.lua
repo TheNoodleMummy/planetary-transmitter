@@ -1,36 +1,45 @@
-local RepairRules = require("scripts.maintenance.repair_rules")
 local Defines = require("scripts.core.defines")
+local RepairRules = require("scripts.maintenance.repair_rules")
 
 local Maintenance = {}
 
 
+function Maintenance.getHealthPercent(generator)
+
+    return generator.entity.health / generator.max_health
+
+end
+
+
 function Maintenance.getRepairTier(generator)
 
-    local healthPercent =
-        generator.entity.health / generator.max_health
+    local health = Maintenance.getHealthPercent(generator)
 
 
-    if generator.state == Defines.States.FAILED then
+    if health < 0.25 then
         return RepairRules.FAILED
-    end
 
+    elseif health < 0.50 then
+        return RepairRules.CRITICAL
 
-    if healthPercent >= 0.70 then
-
-        return RepairRules.STRUCTURAL
-
-    elseif healthPercent >= 0.50 then
-
+    elseif health < 0.70 then
         return RepairRules.ADVANCED
 
-    elseif healthPercent >= 0.25 then
-
-        return RepairRules.CRITICAL
+    elseif health < 1.0 then
+        return RepairRules.STRUCTURAL
 
     end
 
 
     return nil
+
+end
+
+
+-- Point 5 goes here
+function Maintenance.needsRepair(generator)
+
+    return Maintenance.getRepairTier(generator) ~= nil
 
 end
 
