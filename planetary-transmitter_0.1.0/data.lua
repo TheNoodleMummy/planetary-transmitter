@@ -1,8 +1,7 @@
-require("prototypes.beam_generator.item")
-require("prototypes.beam_generator.recipe")
-require("prototypes.beam_generator.entity")
+require("prototypes.beam_generator.data")
+require("prototypes.array_controller.data")
 
-require("prototypes.power_controller.item")
-require("prototypes.power_controller.recipe")
-require("prototypes.power_controller.entity")
 
+
+require("technology.planetary-transmission")
+require("category")
