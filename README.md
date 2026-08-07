@@ -1,4 +1,4 @@
-# looking for Art poeple i will have some AI created place holder for inspiration, feel free to contact me
+# looking for Art poeple i will have some AI created place holder for inspiration, feel free to contact me (on hold)
 
 
 
